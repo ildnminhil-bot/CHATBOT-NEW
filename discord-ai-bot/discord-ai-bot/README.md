@@ -110,3 +110,36 @@ discord-ai-bot/
 - Bộ nhớ hội thoại AI (`/chat`) hiện lưu trong RAM — sẽ mất khi restart bot. Nếu cần lưu lâu dài, có thể thay `utils/memoryStore.js` bằng một file JSON hoặc database.
 - Dữ liệu cảnh cáo (`/warn`) đã được lưu ra file `data/warnings.json` nên không mất khi restart.
 - Để chạy bot 24/7, bạn cần host nó trên một VPS, Railway, Render hoặc dịch vụ tương tự (môi trường này chỉ chạy tạm trong phiên làm việc).
+
+---
+
+## Đưa code lên GitHub
+
+Thư mục này đã được khởi tạo sẵn là một git repo (có `.git/`), với `.gitignore` loại trừ `node_modules/` và `.env` (để không bao giờ lộ token/API key). Các bước:
+
+1. Vào https://github.com/new, tạo một repo mới (đặt tên tùy ý, vd `discord-ai-bot`), **không** tick "Add a README" (vì repo đã có sẵn).
+2. Copy URL repo vừa tạo (dạng `https://github.com/ten-ban/discord-ai-bot.git`).
+3. Trong thư mục project (sau khi giải nén file zip), chạy:
+   ```bash
+   git remote add origin https://github.com/ten-ban/discord-ai-bot.git
+   git branch -M main
+   git push -u origin main
+   ```
+4. Nếu được hỏi đăng nhập, dùng [Personal Access Token](https://github.com/settings/tokens) của GitHub thay cho mật khẩu.
+
+⚠️ File `.env` chứa token/API key **không** được commit lên GitHub (đã bị `.gitignore` chặn) — đây là điều bắt buộc để tránh lộ thông tin. Khi deploy, bạn sẽ nhập lại các biến này trực tiếp trên Railway (xem bên dưới).
+
+## Deploy lên Railway
+
+1. Vào https://railway.app, đăng nhập bằng tài khoản GitHub.
+2. **New Project** → **Deploy from GitHub repo** → chọn repo `discord-ai-bot` bạn vừa push.
+3. Railway sẽ tự nhận diện đây là project Node.js (qua `package.json`) và dùng cấu hình có sẵn trong `railway.json` (file này đã chỉ định build bằng Nixpacks và chạy `npm start`).
+4. Vào tab **Variables** của service, thêm toàn bộ các biến môi trường giống như trong `.env.example`:
+   - `DISCORD_TOKEN`, `CLIENT_ID`, `GUILD_ID` (có thể để trống)
+   - `AI_PROVIDER` và API key tương ứng (`GEMINI_API_KEY` / `OPENAI_API_KEY` / `GROQ_API_KEY`)
+   - `AI_HISTORY_LIMIT`, `AI_SYSTEM_PROMPT` (tùy chọn)
+5. Railway sẽ tự build và chạy. Lệnh `npm start` đã được cấu hình để **tự động đăng ký slash command** (`deploy-commands.js`) trước khi khởi động bot (`index.js`) — nên bạn không cần SSH vào để chạy `npm run deploy` thủ công.
+6. Xem log trong tab **Deployments** để xác nhận dòng `Da dang nhap thanh cong: TenBot#0000`.
+7. Mỗi lần bạn push code mới lên nhánh `main` trên GitHub, Railway sẽ tự động build & deploy lại (auto-deploy mặc định đã bật).
+
+**Lưu ý:** gói miễn phí của Railway có giới hạn giờ chạy/tháng; nếu cần bot online 24/7 lâu dài không gián đoạn, bạn có thể cần nâng cấp gói trả phí (Hobby plan) của Railway.
